@@ -58,15 +58,18 @@ if (src || med) {
 }
 const ua = navigator.userAgent || '';
 const isAndroid = /Android/i.test(ua);
+const isIOS = /iPhone|iPad|iPod/i.test(ua);
 const isKakao = /KAKAOTALK/i.test(ua);
 const isLine = /Line\//i.test(ua);
-const isInApp = /Instagram|Barcelona|Threads|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp/i.test(ua);
+const isInApp = /Instagram|Barcelona|Threads|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp|Daangn|; wv\)/i.test(ua);
 
-const naverAppUrl = 'naversearchapp://inappbrowser?url=' + encodeURIComponent(dest) + '&target=new&version=6';
-const chromeIntent = 'intent://' + dest.replace(/^https?:\/\//i, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+const naverScheme = 'naversearchapp://inappbrowser?url=' + encodeURIComponent(dest) + '&target=new&version=6';
+const naverIntent = 'intent://inappbrowser?url=' + encodeURIComponent(dest) + '&target=new&version=6#Intent;scheme=naversearchapp;package=com.nhn.android.search;S.browser_fallback_url=' + encodeURIComponent(dest) + ';end';
+const chromeIntent = 'intent://' + dest.replace(/^https?:\/\//i, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(dest) + ';end';
+const iosSafariUrl = /^https:\/\//i.test(dest) ? 'x-safari-' + dest : dest;
 
-document.getElementById('naverBtn').href = naverAppUrl;
-document.getElementById('extBtn').href = isAndroid ? chromeIntent : dest;
+document.getElementById('naverBtn').href = isAndroid ? naverIntent : naverScheme;
+document.getElementById('extBtn').href = isAndroid ? chromeIntent : (isIOS ? iosSafariUrl : dest);
 
 function copyUrl(){
   document.getElementById('copyMsg').style.display = 'block';
