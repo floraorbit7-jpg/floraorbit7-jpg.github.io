@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JUNOR · 네이버 스마트스토어로 이동 중</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif;background:#F6F7F9;color:#111214;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+  .box{background:#fff;border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+  h1{font-size:18px;margin:0 0 8px;letter-spacing:-.02em;word-break:keep-all}
+  p{font-size:14px;color:#6B7078;line-height:1.5;margin:0 0 18px;word-break:keep-all}
+  .btn{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:8px;border:none;cursor:pointer}
+  .primary{background:#03C75A;color:#fff}
+  .dark{background:#111214;color:#fff}
+  .soft{background:#F3F4F6;color:#111214;font-weight:600}
+  #copyMsg{display:none;color:#15803D;font-size:13px;font-weight:600;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="ptitle">주노르 스마트스토어로 이동할게요</h1>
+  <p>인앱 브라우저에서는 네이버 로그인·결제가 끊길 수 있어 외부 브라우저나 네이버 앱으로 여는 걸 권장해요.</p>
+  <a class="btn primary" id="naverBtn" href="#">네이버 앱으로 바로 열기</a>
+  <a class="btn dark" id="extBtn" href="#">외부 브라우저(Safari·Chrome)로 열기</a>
+  <button class="btn soft" onclick="copyUrl()">주소 복사해서 열기</button>
+  <div id="copyMsg">주소를 복사했어요. Safari나 크롬 주소창에 붙여넣어 주세요.</div>
+</div>
+<script>
+const MAP = {
+  "allinone": { title: "2027 저축 완주 속지 올인원 4종 세트", url: "https://smartstore.naver.com/honey99r/products/13954310327" },
+  "redsheep": { title: "A6 6공 2027 저축 속지 13장 붉은양", url: "https://smartstore.naver.com/honey99r/products/12709597055" },
+  "cherry": { title: "시크 키치 체리 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13938491949" },
+  "poolball": { title: "시크 키치 당구공 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13941712348" },
+  "matchbox": { title: "시크 키치 성냥갑 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13949943912" },
+  "kiss": { title: "시크 키치 키스키스 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13950444479" },
+  "olive": { title: "시크 키치 올리브 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13950452892" },
+  "binder": { title: "6공 현금바인더 PVC 커버 A6 펄블랙", url: "https://smartstore.naver.com/honey99r/products/12830159482" },
+  "aloha": { title: "알로하 카페 저축 속지 4장", url: "https://smartstore.naver.com/honey99r/products/13901801048" },
+  "weekly": { title: "주간예산 속지 1주~5주 5장 세트", url: "https://smartstore.naver.com/honey99r/products/13901240599" },
+  "artwork": { title: "주간예산 속지 감성 아트워크 5장", url: "https://smartstore.naver.com/honey99r/products/12738620479" },
+  "simple": { title: "주간예산 속지 심플 5장", url: "https://smartstore.naver.com/honey99r/products/12738331954" },
+  "a7budget": { title: "A7 6공 일예산 목적예산 속지 15종", url: "https://smartstore.naver.com/honey99r/products/13903081118" }
+};
+const q = new URLSearchParams(location.search);
+const p = q.get('p');
+const src = q.get('src') || '';
+const med = q.get('med') || '';
+let dest = q.get('to') || (p && MAP[p] ? MAP[p].url : 'https://smartstore.naver.com/honey99r');
+if (p && MAP[p]) document.getElementById('ptitle').textContent = MAP[p].title;
+if (src || med) {
+  try {
+    const u = new URL(dest);
+    if (src) u.searchParams.set('utm_source', src);
+    if (med) u.searchParams.set('utm_medium', med);
+    if (p) u.searchParams.set('utm_campaign', p);
+    dest = u.toString();
+  } catch(e){}
+}
+const ua = navigator.userAgent || '';
+const isAndroid = /Android/i.test(ua);
+const isKakao = /KAKAOTALK/i.test(ua);
+const isLine = /Line\//i.test(ua);
+const isInApp = /Instagram|Barcelona|Threads|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp/i.test(ua);
+
+const naverAppUrl = 'naversearchapp://inappbrowser?url=' + encodeURIComponent(dest) + '&target=new&version=6';
+const chromeIntent = 'intent://' + dest.replace(/^https?:\/\//i, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+
+document.getElementById('naverBtn').href = naverAppUrl;
+document.getElementById('extBtn').href = isAndroid ? chromeIntent : dest;
+
+function copyUrl(){
+  document.getElementById('copyMsg').style.display = 'block';
+  if (navigator.clipboard) navigator.clipboard.writeText(dest).catch(()=>{});
+}
+
+if (!isInApp) {
+  location.replace(dest);
+} else if (isKakao) {
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
+} else if (isLine) {
+  location.href = dest + (dest.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+} else if (isAndroid) {
+  location.href = chromeIntent;
+}
+</script>
+</body>
+</html>
