@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="box">
-  <h1 id="ptitle">주노르 스마트스토어로 이동할게요</h1>
+  <h1 id="ptitle">JUNOR 스마트스토어로 이동할게요</h1>
   <p>인앱 브라우저에서는 네이버 로그인·결제가 끊길 수 있어 외부 브라우저나 네이버 앱으로 여는 걸 권장해요.</p>
   <a class="btn primary" id="naverBtn" href="#">네이버 앱으로 바로 열기</a>
   <a class="btn dark" id="extBtn" href="#">외부 브라우저(Safari·Chrome)로 열기</a>
@@ -29,6 +29,7 @@
 const MAP = {
   "allinone": { title: "2027 저축 완주 속지 올인원 4종 세트", url: "https://smartstore.naver.com/honey99r/products/13954310327" },
   "redsheep": { title: "A6 6공 2027 저축 속지 13장 붉은양", url: "https://smartstore.naver.com/honey99r/products/12709597055" },
+  "starter": { title: "입문자용 스타터 풀세트 3종 18장 + 6공 바인더", url: "https://smartstore.naver.com/honey99r/products/13966401372" },
   "cherry": { title: "시크 키치 체리 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13938491949" },
   "poolball": { title: "시크 키치 당구공 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13941712348" },
   "matchbox": { title: "시크 키치 성냥갑 500K 저축 속지 6장", url: "https://smartstore.naver.com/honey99r/products/13949943912" },
@@ -45,17 +46,23 @@ const q = new URLSearchParams(location.search);
 const p = q.get('p');
 const src = q.get('src') || '';
 const med = q.get('med') || '';
+const ntSource = q.get('nt_source') || src;
+const ntMedium = q.get('nt_medium') || med;
+const ntDetail = q.get('nt_detail') || '';
+const ntKeyword = q.get('nt_keyword') || '';
 let dest = q.get('to') || (p && MAP[p] ? MAP[p].url : 'https://smartstore.naver.com/honey99r');
 if (p && MAP[p]) document.getElementById('ptitle').textContent = MAP[p].title;
-if (src || med) {
-  try {
-    const u = new URL(dest);
-    if (src) u.searchParams.set('utm_source', src);
-    if (med) u.searchParams.set('utm_medium', med);
-    if (p) u.searchParams.set('utm_campaign', p);
-    dest = u.toString();
-  } catch(e){}
-}
+try {
+  const u = new URL(dest);
+  if (ntSource) u.searchParams.set('nt_source', ntSource);
+  if (ntMedium) u.searchParams.set('nt_medium', ntMedium);
+  if (ntDetail) u.searchParams.set('nt_detail', ntDetail);
+  if (ntKeyword) u.searchParams.set('nt_keyword', ntKeyword);
+  if (src) u.searchParams.set('utm_source', src);
+  if (med) u.searchParams.set('utm_medium', med);
+  if (p) u.searchParams.set('utm_campaign', p);
+  dest = u.toString();
+} catch(e){}
 const ua = navigator.userAgent || '';
 const isAndroid = /Android/i.test(ua);
 const isIOS = /iPhone|iPad|iPod/i.test(ua);
@@ -83,7 +90,7 @@ if (!isInApp) {
 } else if (isLine) {
   location.href = dest + (dest.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
 } else if (isAndroid) {
-  location.href = chromeIntent;
+  location.href = naverIntent;
 }
 </script>
 </body>
