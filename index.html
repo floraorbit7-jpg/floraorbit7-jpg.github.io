@@ -46,7 +46,7 @@ const q = new URLSearchParams(location.search);
 const p = q.get('p');
 const src = q.get('src') || '';
 const med = q.get('med') || '';
-const ntSource = q.get('nt_source') || src;
+const ntSource = q.get('nt_source') || (src === 'littly' ? 'ig.littly' : src);
 const ntMedium = q.get('nt_medium') || med;
 const ntDetail = q.get('nt_detail') || '';
 const ntKeyword = q.get('nt_keyword') || '';
