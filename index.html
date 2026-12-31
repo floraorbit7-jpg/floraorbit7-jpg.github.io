@@ -47,10 +47,15 @@ const q = new URLSearchParams(location.search);
 const p = q.get('p');
 const src = q.get('src') || '';
 const med = q.get('med') || '';
-const ntSource = q.get('nt_source') || (src === 'littly' ? 'ig.littly' : src);
-const ntMedium = q.get('nt_medium') || med;
-const ntDetail = q.get('nt_detail') || '';
+let ntSource = q.get('nt_source') || (src === 'littly' ? 'ig.littly' : src);
+let ntMedium = q.get('nt_medium') || med;
+let ntDetail = q.get('nt_detail') || '';
 const ntKeyword = q.get('nt_keyword') || '';
+if (ntSource === 'ig.littly' || ntSource === 'littly' || (!q.get('nt_source') && src === 'littly')) {
+  ntSource = 'littly_profile';
+  if (!ntMedium || ntMedium === 'profile') ntMedium = 'profile_link';
+  if (!ntDetail) ntDetail = 'junor_main';
+}
 let dest = q.get('to') || (p && MAP[p] ? MAP[p].url : 'https://smartstore.naver.com/honey99r');
 if (p && MAP[p]) document.getElementById('ptitle').textContent = MAP[p].title;
 try {
